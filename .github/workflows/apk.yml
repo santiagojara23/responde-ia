@@ -2,7 +2,12 @@ name: APK Responde IA
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+# Permiso para crear la publicación (Release) con el APK
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -14,7 +19,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
       - run: gradle assembleRelease --no-daemon
-      - uses: actions/upload-artifact@v4
-        with:
-          name: RespondeIA-apk
-          path: app/build/outputs/apk/release/*.apk
+      - run: cp app/build/outputs/apk/release/*.apk RespondeIA.apk
+      # Cada versión nueva queda en Releases; el enlace "latest" siempre baja la última
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.0.${{ github.run_number }}" RespondeIA.apk \
+            --title "Responde IA 1.0.${{ github.run_number }}" \
+            --notes "Descarga RespondeIA.apk, ábrelo en el teléfono Android y permite instalar apps desconocidas." \
+            --latest

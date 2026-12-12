@@ -10,7 +10,7 @@ y la manda con el botón **Responder** de la notificación, igual que un reloj i
 - **Modo automático**: responde solo, unos segundos después.
 
 ## Instalar
-1. Descargar el APK desde GitHub → Actions → "APK Responde IA" → artefacto `RespondeIA-apk`.
+1. Descargar el APK desde el teléfono: https://github.com/santiagojara23/responde-ia/releases/latest/download/RespondeIA.apk
 2. En el teléfono, permitir "Instalar apps desconocidas" y abrir el APK.
 3. En la app: botón 1 → activar **Responde IA**.
 4. Pegar una clave de OpenAI (https://platform.openai.com/api-keys). La suscripción ChatGPT Plus **no** sirve; la API se paga aparte y cuesta centavos al mes.
