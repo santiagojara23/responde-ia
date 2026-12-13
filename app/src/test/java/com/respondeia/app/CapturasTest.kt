@@ -1,0 +1,74 @@
+package com.respondeia.app
+
+import android.content.Context
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ApplicationProvider
+import com.github.takahirom.roborazzi.captureRoboImage
+import com.respondeia.app.data.Repositorio
+import com.respondeia.app.monetizacion.Compras
+import com.respondeia.app.ui.AppPrincipal
+import com.respondeia.app.ui.TemaApp
+import com.respondeia.app.ui.pantallas.Bienvenida
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Genera capturas de cada pantalla con datos de ejemplo (sin emulador).
+ * Las imágenes quedan en app/build/capturas/.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w360dp-h800dp-xxhdpi")
+class CapturasTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private fun foto(nombre: String) {
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/capturas/$nombre.png")
+    }
+
+    @Test
+    fun bienvenida() {
+        Repositorio.init(ApplicationProvider.getApplicationContext<Context>())
+        compose.setContent { TemaApp { Bienvenida() } }
+        foto("1-bienvenida")
+        compose.onNodeWithText("Comenzar").performClick()
+        foto("2-privacidad")
+        compose.onNodeWithText("Acepto y continúo").performClick()
+        compose.onNodeWithText("Lo haré después", substring = true).performClick()
+        foto("3-elige-ia")
+    }
+
+    @Test
+    fun recorridoPrincipal() {
+        Repositorio.init(ApplicationProvider.getApplicationContext<Context>())
+        Repositorio.cargarDemo()
+        Compras.modoDemo("US$ 2,99")
+        compose.setContent { TemaApp { AppPrincipal() } }
+        foto("4-inicio")
+
+        compose.onNodeWithContentDescription("Estilos").performClick()
+        foto("5-estilos")
+        compose.onNodeWithText("Trabajo").performClick()
+        foto("6-editor-estilo")
+        compose.onNodeWithContentDescription("Volver").performClick()
+
+        compose.onNodeWithContentDescription("Probar").performClick()
+        foto("7-probar")
+
+        compose.onNodeWithContentDescription("Ajustes").performClick()
+        foto("8-ajustes")
+        compose.onNodeWithText("Motor de IA").performClick()
+        foto("9-motor-ia")
+    }
+}

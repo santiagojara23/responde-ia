@@ -1,6 +1,6 @@
 name: Capturas de pantalla
 
-# Se ejecuta a mano: abre la app en un emulador y publica las capturas en Releases
+# Se ejecuta a mano: dibuja cada pantalla con datos de ejemplo (sin emulador) y publica las imágenes en Releases
 on:
   workflow_dispatch:
 
@@ -16,56 +16,18 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
-      - run: gradle assembleDebug --no-daemon
-      - name: Activar KVM para el emulador
+      - name: Generar capturas
         run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Abrir la app y tomar capturas
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: default
-          cores: 4
-          ram-size: 4096M
-          arch: x86_64
-          profile: pixel_6
-          disable-animations: true
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
-          script: |
-            mkdir -p capturas
-            adb install app/build/outputs/apk/debug/app-debug.apk
-            adb shell pm grant com.respondeia.app android.permission.POST_NOTIFICATIONS
-            adb shell am start -W -n com.respondeia.app/.ui.MainActivity
-            sleep 6
-            adb exec-out screencap -p > capturas/1-bienvenida.png
-            adb shell am force-stop com.respondeia.app
-            adb shell am start -W -n com.respondeia.app/.ui.MainActivity --ez demo true
-            sleep 6
-            adb exec-out screencap -p > capturas/2-inicio.png
-            adb shell input tap 405 2232
-            sleep 3
-            adb exec-out screencap -p > capturas/3-estilos.png
-            adb shell input tap 540 640
-            sleep 3
-            adb exec-out screencap -p > capturas/4-editor.png
-            adb shell input keyevent KEYCODE_BACK
-            sleep 2
-            adb shell input tap 675 2232
-            sleep 3
-            adb exec-out screencap -p > capturas/5-probar.png
-            adb shell input tap 945 2232
-            sleep 3
-            adb exec-out screencap -p > capturas/6-ajustes.png
-            adb shell input tap 540 520
-            sleep 3
-            adb exec-out screencap -p > capturas/7-motor.png
+          set -o pipefail
+          gradle testDebugUnitTest --tests "*CapturasTest*" --no-daemon 2>&1 | tee build.log
+      - if: failure()
+        run: |
+          grep -E "^e: |error:|What went wrong|FAILED|Exception" -A3 build.log | head -60 | while IFS= read -r l; do echo "::error::$l"; done
       - name: Publicar capturas
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          ls app/build/capturas
           gh release delete capturas -y --cleanup-tag || true
-          gh release create capturas capturas/*.png --title "Capturas de pantalla" \
-            --notes "Capturas tomadas en un emulador Android." --prerelease --latest=false
+          gh release create capturas app/build/capturas/*.png --title "Capturas de pantalla" \
+            --notes "Capturas generadas con datos de ejemplo." --prerelease --latest=false

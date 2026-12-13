@@ -44,6 +44,13 @@ android {
             ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            // Las pruebas de capturas guardan imágenes PNG de cada pantalla
+            all { it.systemProperty("roborazzi.test.record", "true") }
+        }
+    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -75,4 +82,13 @@ dependencies {
     implementation("com.google.android.ump:user-messaging-platform:4.0.0")
     // Compra única para quitar anuncios
     implementation("com.android.billingclient:billing-ktx:9.2.1")
+
+    // Pruebas: capturas de pantalla sin emulador
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.81.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.81.0")
+    testImplementation(bom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

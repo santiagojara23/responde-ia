@@ -90,6 +90,12 @@ object Compras : PurchasesUpdatedListener {
         }
     }
 
+    /** Solo para capturas de pantalla: simula que el producto está a la venta. */
+    fun modoDemo(precio: String) {
+        _sinAnuncios.value = false
+        _estado.value = Estado.Disponible(precio)
+    }
+
     /** Abre la pantalla de pago de Google Play. */
     fun comprar(activity: Activity): Boolean {
         val d = detalles ?: return false
