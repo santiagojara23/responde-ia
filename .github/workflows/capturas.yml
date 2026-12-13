@@ -25,13 +25,15 @@ jobs:
       - name: Abrir la app y tomar capturas
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          target: google_apis
+          api-level: 33
+          target: default
+          cores: 4
+          ram-size: 4096M
           arch: x86_64
           profile: pixel_6
           disable-animations: true
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none -camera-front none
           script: |
             mkdir -p capturas
             adb install app/build/outputs/apk/debug/app-debug.apk
