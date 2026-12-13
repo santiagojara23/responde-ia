@@ -36,13 +36,35 @@ class CapturasTest {
     @get:Rule
     val compose = createComposeRule()
 
+    // Se agrega al nombre de cada captura (por ejemplo "-oscuro")
+    private var sufijo = ""
+
     private fun foto(nombre: String) {
         compose.waitForIdle()
-        compose.onRoot().captureRoboImage("build/capturas/$nombre.png")
+        compose.onRoot().captureRoboImage("build/capturas/$nombre$sufijo.png")
     }
 
     @Test
-    fun bienvenida() {
+    fun bienvenida() = recorrerBienvenida()
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun bienvenidaOscuro() {
+        sufijo = "-oscuro"
+        recorrerBienvenida()
+    }
+
+    @Test
+    fun recorridoPrincipal() = recorrerPrincipal()
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun recorridoPrincipalOscuro() {
+        sufijo = "-oscuro"
+        recorrerPrincipal()
+    }
+
+    private fun recorrerBienvenida() {
         Repositorio.init(ApplicationProvider.getApplicationContext<Context>())
         compose.setContent { TemaApp { Bienvenida() } }
         foto("1-bienvenida")
@@ -54,8 +76,7 @@ class CapturasTest {
         foto("3-elige-ia")
     }
 
-    @Test
-    fun recorridoPrincipal() {
+    private fun recorrerPrincipal() {
         Repositorio.init(ApplicationProvider.getApplicationContext<Context>())
         Repositorio.cargarDemo()
         Compras.modoDemo("US$ 2,99")
