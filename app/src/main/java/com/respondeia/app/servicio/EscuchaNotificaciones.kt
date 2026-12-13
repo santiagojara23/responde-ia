@@ -86,7 +86,7 @@ class EscuchaNotificaciones : NotificationListenerService() {
                     }, ajustes.demoraSegundos * 1000L)
                 } else {
                     val id = Repositorio.registrar(chat, texto, respuesta, Estado.SUGERIDA)
-                    pendientes[id] = Pendiente(accion, chat, respuesta)
+                    pendientes[id] = Pendiente(accion, chat, respuesta, texto)
                     mostrarSugerencia(this, id, chat, texto, respuesta)
                 }
             } catch (e: Exception) {
@@ -108,7 +108,8 @@ class EscuchaNotificaciones : NotificationListenerService() {
         return "" to texto
     }
 
-    data class Pendiente(val accion: Notification.Action, val chat: String, val texto: String)
+    /** Sugerencia esperando decisión. [recibido] es el mensaje que llegó; [texto], la respuesta propuesta. */
+    data class Pendiente(val accion: Notification.Action, val chat: String, val texto: String, val recibido: String)
 
     companion object {
         private const val TAG = "RespondeIA"

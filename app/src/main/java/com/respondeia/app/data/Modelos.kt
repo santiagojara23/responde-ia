@@ -1,6 +1,7 @@
 package com.respondeia.app.data
 
 import com.respondeia.app.ia.Proveedor
+import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
@@ -131,6 +132,15 @@ data class Actividad(
     }
 }
 
+/** Mensaje real del usuario para imitar su forma de escribir: lo que le escribieron (si se sabe) y lo que respondió. */
+data class Ejemplo(val recibido: String, val respuesta: String) {
+    fun aJson(): JSONObject = JSONObject().put("recibido", recibido).put("respuesta", respuesta)
+
+    companion object {
+        fun deJson(o: JSONObject) = Ejemplo(o.optString("recibido"), o.optString("respuesta"))
+    }
+}
+
 data class Ajustes(
     val bienvenidaVista: Boolean = false,
     val activo: Boolean = false,
@@ -147,6 +157,8 @@ data class Ajustes(
     val usarHorario: Boolean = false,
     val horaInicio: Int = 8,
     val horaFin: Int = 22,
+    val ejemplos: List<Ejemplo> = emptyList(),
+    val aprenderDeEdiciones: Boolean = true,
 ) {
     fun clave(p: Proveedor): String = claves[p.name] ?: ""
     fun modelo(p: Proveedor): String = modelos[p.name]?.takeIf { it.isNotBlank() } ?: p.modeloDefecto
@@ -162,6 +174,7 @@ data class Ajustes(
         .put("estiloPredeterminado", estiloPredeterminado).put("demoraSegundos", demoraSegundos)
         .put("responderGrupos", responderGrupos).put("soloConReglas", soloConReglas)
         .put("usarHorario", usarHorario).put("horaInicio", horaInicio).put("horaFin", horaFin)
+        .put("ejemplos", JSONArray(ejemplos.map { it.aJson() })).put("aprenderDeEdiciones", aprenderDeEdiciones)
 
     /** ¿Está dentro del horario activo? Soporta horarios que cruzan la medianoche (ej. 22 a 7). */
     fun dentroDeHorario(hora: Int): Boolean = when {
@@ -193,6 +206,10 @@ data class Ajustes(
                 usarHorario = o.optBoolean("usarHorario", d.usarHorario),
                 horaInicio = o.optInt("horaInicio", d.horaInicio),
                 horaFin = o.optInt("horaFin", d.horaFin),
+                ejemplos = o.optJSONArray("ejemplos")?.let { a ->
+                    (0 until a.length()).mapNotNull { a.optJSONObject(it)?.let(Ejemplo::deJson) }
+                } ?: emptyList(),
+                aprenderDeEdiciones = o.optBoolean("aprenderDeEdiciones", d.aprenderDeEdiciones),
             )
         }
     }

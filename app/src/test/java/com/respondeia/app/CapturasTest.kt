@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.respondeia.app.data.Repositorio
@@ -94,6 +95,8 @@ class CapturasTest {
 
         pestana("Ajustes")
         foto("8-ajustes")
+        compose.onNodeWithText("Tu forma de escribir").performScrollTo()
+        foto("8b-forma-de-escribir")
         compose.onAllNodesWithText("Motor de IA").onFirst().performClick()
         foto("9-motor-ia")
     }

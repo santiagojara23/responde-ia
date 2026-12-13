@@ -64,6 +64,8 @@ fun PantallaAjustes(irAMotor: () -> Unit) {
             )
         }
 
+        SeccionEscritura()
+
         Seccion(titulo = "Comportamiento", icono = Icons.Rounded.Tune) {
             Text("Esperar antes de enviar (modo automático): ${ajustes.demoraSegundos} s",
                 style = MaterialTheme.typography.bodyLarge)
@@ -176,6 +178,65 @@ private fun TarjetaSinAnuncios() {
                     Text("Ya la compré: restaurar", color = Color.White)
                 }
             }
+        }
+    }
+}
+
+/** Mensajes reales del usuario para que la IA copie su forma de escribir. */
+@Composable
+private fun SeccionEscritura() {
+    val ajustes by Repositorio.ajustes.collectAsStateWithLifecycle()
+    var nuevo by remember { mutableStateOf("") }
+
+    Seccion(
+        titulo = "Tu forma de escribir",
+        descripcion = "La IA imita estos mensajes: el largo, las abreviaturas, los signos y tus expresiones.",
+        icono = Icons.Rounded.Draw,
+    ) {
+        FilaInterruptor(
+            "Aprender de mis correcciones",
+            "Cuando editas una sugerencia antes de enviarla, se guarda tu versión",
+            ajustes.aprenderDeEdiciones,
+        ) { v -> Repositorio.actualizarAjustes { it.copy(aprenderDeEdiciones = v) } }
+
+        if (ajustes.ejemplos.isEmpty()) {
+            Text("Todavía no hay ejemplos. Escribe abajo algunos mensajes tal como los mandarías tú.",
+                style = MaterialTheme.typography.bodyMedium.suave)
+        }
+        ajustes.ejemplos.forEach { e ->
+            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
+                Row(Modifier.fillMaxWidth().padding(start = 14.dp, top = 6.dp, bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        if (e.recibido.isNotBlank()) {
+                            Text("A: ${e.recibido}", maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelMedium.suave)
+                        }
+                        Text(e.respuesta, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    IconButton(onClick = { Repositorio.quitarEjemplo(e) }) {
+                        Icon(Icons.Rounded.Close, "Quitar ejemplo")
+                    }
+                }
+            }
+        }
+
+        if (ajustes.ejemplos.size < Repositorio.MAX_EJEMPLOS) {
+            OutlinedTextField(
+                value = nuevo, onValueChange = { nuevo = it }, modifier = Modifier.fillMaxWidth(),
+                label = { Text("Un mensaje tuyo") },
+                placeholder = { Text("Ej: dale, nos vemos a las 5 😉") },
+                trailingIcon = {
+                    IconButton(enabled = nuevo.isNotBlank(), onClick = {
+                        Repositorio.agregarEjemplo("", nuevo)
+                        nuevo = ""
+                    }) { Icon(Icons.Rounded.Add, "Agregar ejemplo") }
+                },
+            )
+        } else {
+            Text("Se guardan los ${Repositorio.MAX_EJEMPLOS} más recientes.",
+                style = MaterialTheme.typography.bodySmall.suave)
         }
     }
 }

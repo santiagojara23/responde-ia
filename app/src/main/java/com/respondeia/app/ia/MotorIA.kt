@@ -3,6 +3,8 @@ package com.respondeia.app.ia
 import android.content.Context
 import com.respondeia.app.data.Ajustes
 import com.respondeia.app.data.Estilo
+import com.respondeia.app.data.Longitud
+import com.respondeia.app.data.UsoEmojis
 
 /** Punto único para pedir una respuesta, sea cual sea la IA elegida. */
 object MotorIA {
@@ -16,8 +18,13 @@ object MotorIA {
             throw ErrorIA("Falta la clave de ${p.nombre} en Ajustes › Motor de IA")
         }
 
+        val sinEmojis = estilo.emojis == UsoEmojis.NUNCA
+        val maximo = when (estilo.longitud) { Longitud.CORTA -> 220; Longitud.MEDIA -> 450; Longitud.LARGA -> 900 }
+
         var respuesta = when (p) {
-            Proveedor.INTEGRADA -> ModeloLocal.generar(ctx, sistema, historial)
+            Proveedor.INTEGRADA -> ModeloLocal.generar(
+                ctx, Prompt.compacto(estilo, ajustes, esGrupo), historial, sinEmojis, maximo,
+            )
             Proveedor.CLAUDE -> ClientesNube.claude(clave, modelo, sistema, historial)
             Proveedor.PERSONALIZADO -> {
                 if (ajustes.urlPersonalizada.isBlank()) throw ErrorIA("Falta la dirección del servicio en Ajustes › Motor de IA")
@@ -26,7 +33,8 @@ object MotorIA {
             }
             else -> ClientesNube.compatibleOpenAI(p.urlBase, clave, modelo, sistema, historial)
         }
-        respuesta = respuesta.removeSurrounding("\"").trim()
+        // Las IA en la nube casi nunca fallan así, pero se limpia igual (con un límite de largo más amplio)
+        if (p != Proveedor.INTEGRADA) respuesta = Limpieza.limpiar(respuesta, sinEmojis, maximo * 3)
         if (respuesta.isNotBlank() && estilo.firma.isNotBlank()) respuesta += "\n\n" + estilo.firma.trim()
         return respuesta
     }

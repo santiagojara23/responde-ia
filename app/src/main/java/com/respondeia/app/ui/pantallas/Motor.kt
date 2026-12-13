@@ -130,6 +130,19 @@ private fun PanelIntegrada() {
                         style = MaterialTheme.typography.bodySmall.suave)
                 }
             }
+            // Si tiene la versión liviana pero el teléfono aguanta la mejor, sugerir el cambio
+            val recomendada = remember { ModeloLocal.recomendada(ctx) }
+            if (e.nombre != recomendada.nombre && recomendada == ModeloLocal.opciones[1]) {
+                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Tu teléfono puede usar la versión Equilibrado", style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text("Escribe mucho mejor y se equivoca menos. Ocupa ≈ ${recomendada.tamanoMb} MB.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        FilledTonalButton(onClick = { ModeloLocal.descargar(ctx, recomendada) }) { Text("Cambiar a Equilibrado") }
+                    }
+                }
+            }
             OutlinedButton(onClick = { ModeloLocal.eliminar(ctx) }) {
                 Icon(Icons.Rounded.DeleteOutline, null); Spacer(Modifier.width(8.dp)); Text("Eliminar y liberar espacio")
             }
@@ -145,11 +158,21 @@ private fun PanelIntegrada() {
                 Text(e.mensaje, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
             }
             Text("Se descarga una sola vez. Elige una versión:", style = MaterialTheme.typography.bodyMedium)
+            val recomendada = remember { ModeloLocal.recomendada(ctx) }
             ModeloLocal.opciones.forEach { o ->
                 Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer) {
                     Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(o.nombre, style = MaterialTheme.typography.titleSmall)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(o.nombre, style = MaterialTheme.typography.titleSmall)
+                                if (o == recomendada) {
+                                    Spacer(Modifier.width(8.dp))
+                                    Text("RECOMENDADO", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        modifier = Modifier.clip(CircleShape).background(Turquesa)
+                                            .padding(horizontal = 8.dp, vertical = 2.dp))
+                                }
+                            }
                             Text(o.detalle, style = MaterialTheme.typography.bodySmall.suave)
                             Text("≈ ${o.tamanoMb} MB", style = MaterialTheme.typography.labelSmall.suave)
                         }

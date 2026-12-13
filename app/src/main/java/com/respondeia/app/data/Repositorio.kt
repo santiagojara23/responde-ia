@@ -62,6 +62,21 @@ object Repositorio {
 
     // ---------- Estilos ----------
 
+    /** Cantidad máxima de ejemplos de escritura que se guardan (los más recientes). */
+    const val MAX_EJEMPLOS = 8
+
+    /** Guarda un mensaje escrito por el usuario para que la IA imite su forma de escribir. */
+    fun agregarEjemplo(recibido: String, respuesta: String) {
+        val r = respuesta.trim()
+        if (r.isEmpty()) return
+        actualizarAjustes { a ->
+            val resto = a.ejemplos.filter { it.respuesta != r }
+            a.copy(ejemplos = (listOf(Ejemplo(recibido.trim(), r)) + resto).take(MAX_EJEMPLOS))
+        }
+    }
+
+    fun quitarEjemplo(e: Ejemplo) = actualizarAjustes { it.copy(ejemplos = it.ejemplos - e) }
+
     fun estilo(id: String?): Estilo? = _estilos.value.firstOrNull { it.id == id }
 
     fun estiloPredeterminado(): Estilo = estilo(_ajustes.value.estiloPredeterminado) ?: _estilos.value.first()
@@ -138,7 +153,11 @@ object Repositorio {
             it.copy(bienvenidaVista = true, activo = true, automatico = false,
                 proveedor = com.respondeia.app.ia.Proveedor.CLAUDE,
                 claves = mapOf("CLAUDE" to "demo"),
-                sobreMi = "Me llamo Andrés. Trabajo de 9 a 18 h y tengo una tienda de ropa.")
+                sobreMi = "Me llamo Andrés. Trabajo de 9 a 18 h y tengo una tienda de ropa.",
+                ejemplos = listOf(
+                    Ejemplo("¿Venís hoy a la noche?", "sii, tipo 9 estoy por ahí"),
+                    Ejemplo("", "dale, después te aviso 👍"),
+                ))
         }
         borrarHistorial()
         _reglas.value = emptyList()

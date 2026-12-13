@@ -30,6 +30,12 @@ class AccionesReceiver : BroadcastReceiver() {
                 }
                 if (EscuchaNotificaciones.enviar(ctx, p.accion, p.chat, texto)) {
                     Repositorio.cambiarEstado(id, Estado.ENVIADA, texto)
+                    // Si el usuario corrigió la sugerencia, su versión muestra cómo escribe de verdad
+                    if (intent.action == EDITAR && texto.trim() != p.texto.trim() &&
+                        Repositorio.ajustes.value.aprenderDeEdiciones
+                    ) {
+                        Repositorio.agregarEjemplo(p.recibido, texto)
+                    }
                     aviso(ctx, "Enviado a ${p.chat}")
                 } else {
                     Repositorio.cambiarEstado(id, Estado.ERROR)

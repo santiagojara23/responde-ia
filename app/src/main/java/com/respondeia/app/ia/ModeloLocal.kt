@@ -1,8 +1,10 @@
 package com.respondeia.app.ia
 
+import android.app.ActivityManager
 import android.content.Context
 import android.net.Uri
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
+import com.google.mediapipe.tasks.genai.llminference.LlmInferenceSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
@@ -20,14 +22,21 @@ object ModeloLocal {
     // Modelos abiertos (licencia Apache 2.0) en formato .task de MediaPipe
     val opciones = listOf(
         Opcion(
-            "qwen05", "Ligero", "Rápido y liviano. Ideal para respuestas cortas.", 550,
+            "qwen05", "Ligero", "Rápido y liviano, para teléfonos con poca memoria. Respuestas más simples.", 550,
             "https://huggingface.co/litert-community/Qwen2.5-0.5B-Instruct/resolve/main/Qwen2.5-0.5B-Instruct_multi-prefill-seq_q8_ekv1280.task",
         ),
         Opcion(
-            "qwen15", "Equilibrado", "Mejores respuestas. Necesita un teléfono más potente.", 1600,
+            "qwen15", "Equilibrado", "Respuestas mucho más naturales y en mejor español.", 1600,
             "https://huggingface.co/litert-community/Qwen2.5-1.5B-Instruct/resolve/main/Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv1280.task",
         ),
     )
+
+    /** Versión que conviene según la memoria del teléfono (la "Equilibrado" necesita unos 6 GB). */
+    fun recomendada(ctx: Context): Opcion {
+        val info = ActivityManager.MemoryInfo()
+        ctx.getSystemService(ActivityManager::class.java)?.getMemoryInfo(info)
+        return if (info.totalMem >= 5_500_000_000L) opciones[1] else opciones[0]
+    }
 
     sealed interface Estado {
         data object SinModelo : Estado
@@ -141,9 +150,12 @@ object ModeloLocal {
         motor = null
     }
 
-    /** Genera una respuesta con el modelo del teléfono. */
+    /**
+     * Genera una respuesta con el modelo del teléfono. Si la salida viene rota (otros alfabetos,
+     * símbolos raros o vacía) se reintenta con otra semilla, hasta 3 veces.
+     */
     @Synchronized
-    fun generar(ctx: Context, sistema: String, historial: List<Mensaje>): String {
+    fun generar(ctx: Context, sistema: String, historial: List<Mensaje>, sinEmojis: Boolean, maxCaracteres: Int): String {
         val f = archivo(ctx)
         if (!f.exists()) throw ErrorIA("Primero descarga la IA integrada en Ajustes › Motor de IA")
         val llm = motor ?: LlmInference.createFromOptions(
@@ -154,18 +166,46 @@ object ModeloLocal {
                 .build(),
         ).also { motor = it }
 
-        // Plantilla de chat de los modelos Qwen
+        // Plantilla de chat de los modelos Qwen. Pocos mensajes previos: a los modelos chicos
+        // el contexto largo los confunde más de lo que ayuda.
         val prompt = buildString {
             append("<|im_start|>system\n").append(sistema).append("<|im_end|>\n")
-            historial.takeLast(6).forEach {
-                append("<|im_start|>").append(it.rol).append('\n').append(it.texto).append("<|im_end|>\n")
+            historial.takeLast(4).forEach {
+                append("<|im_start|>").append(it.rol).append('\n').append(it.texto.take(500)).append("<|im_end|>\n")
             }
             append("<|im_start|>assistant\n")
         }
-        return try {
-            llm.generateResponse(prompt).substringBefore("<|im_end|>").trim()
+
+        // Temperatura baja: respuestas más coherentes y menos desvíos a otros idiomas
+        val intentos = listOf(0.4f to 7, 0.6f to 31, 0.3f to 101)
+        var mejor = ""
+        try {
+            for ((temperatura, semilla) in intentos) {
+                val bruto = generarUnaVez(llm, prompt, temperatura, semilla)
+                val limpio = Limpieza.limpiar(bruto, sinEmojis, maxCaracteres)
+                if (!Limpieza.pareceRota(bruto, limpio)) return limpio
+                if (mejor.isBlank()) mejor = limpio
+            }
         } catch (e: Exception) {
             throw ErrorIA("La IA integrada no pudo responder: ${e.message}")
+        }
+        if (mejor.isNotBlank()) return mejor
+        throw ErrorIA("La IA integrada no logró una buena respuesta. Prueba la versión Equilibrado o una IA en la nube.")
+    }
+
+    private fun generarUnaVez(llm: LlmInference, prompt: String, temperatura: Float, semilla: Int): String {
+        val opciones = LlmInferenceSession.LlmInferenceSessionOptions.builder()
+            .setTemperature(temperatura)
+            .setTopK(20)
+            .setTopP(0.9f)
+            .setRandomSeed(semilla)
+            .build()
+        val sesion = LlmInferenceSession.createFromOptions(llm, opciones)
+        return try {
+            sesion.addQueryChunk(prompt)
+            sesion.generateResponse()
+        } finally {
+            sesion.close()
         }
     }
 }
