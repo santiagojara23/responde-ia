@@ -11,6 +11,11 @@
         android:allowBackup="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
+        <!-- ID de AdMob (se define en build.gradle.kts) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"

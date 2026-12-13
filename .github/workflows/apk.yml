@@ -19,21 +19,40 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
+      # Si están configurados los secretos, se firma con la clave de subida de Play y se usan los IDs reales de AdMob
+      - name: Preparar firma
+        env:
+          FIRMA_KEYSTORE_B64: ${{ secrets.FIRMA_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$FIRMA_KEYSTORE_B64" ]; then
+            echo "$FIRMA_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/subida.jks"
+            echo "FIRMA_ARCHIVO=$RUNNER_TEMP/subida.jks" >> "$GITHUB_ENV"
+          fi
       - name: Compilar
+        env:
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+          FIRMA_ALIAS: ${{ secrets.FIRMA_ALIAS }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
         run: |
           set -o pipefail
-          gradle assembleRelease --no-daemon 2>&1 | tee build.log
+          # Las variables vacías se eliminan para que se usen los valores de prueba
+          [ -z "$ADMOB_APP_ID" ] && unset ADMOB_APP_ID
+          [ -z "$ADMOB_BANNER_ID" ] && unset ADMOB_BANNER_ID
+          gradle assembleRelease bundleRelease --no-daemon 2>&1 | tee build.log
       # Si falla, deja los errores visibles como anotaciones
       - if: failure()
         run: |
           grep -E "^e: |error:|What went wrong" -A2 build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
-      - run: cp app/build/outputs/apk/release/*.apk RespondeIA.apk
+      - run: |
+          cp app/build/outputs/apk/release/*.apk RespondeIA.apk
+          cp app/build/outputs/bundle/release/*.aab RespondeIA.aab
       # Cada versión nueva queda en Releases; el enlace "latest" siempre baja la última
       - name: Publicar en Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v1.0.${{ github.run_number }}" RespondeIA.apk \
+          gh release create "v1.0.${{ github.run_number }}" RespondeIA.apk RespondeIA.aab \
             --title "Responde IA 1.0.${{ github.run_number }}" \
-            --notes "Descarga RespondeIA.apk e instálalo en tu Android." \
+            --notes "RespondeIA.apk: para instalar directo en Android. RespondeIA.aab: para subir a Google Play Console." \
             --latest

@@ -9,6 +9,8 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.respondeia.app.BuildConfig
 import com.respondeia.app.data.Repositorio
+import com.respondeia.app.monetizacion.Anuncios
+import com.respondeia.app.monetizacion.Compras
 import com.respondeia.app.ui.pantallas.Bienvenida
 
 class MainActivity : ComponentActivity() {
@@ -17,6 +19,9 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Repositorio.init(this)
         com.respondeia.app.ia.ModeloLocal.revisar(this)
+        Compras.iniciar(this)
+        // Si ya compró la versión sin anuncios, no se pide consentimiento ni se cargan anuncios
+        if (!Compras.sinAnuncios.value) Anuncios.iniciar(this)
 
         // Datos de ejemplo para capturas de pantalla (solo en compilaciones de prueba)
         if (BuildConfig.DEBUG && intent.getBooleanExtra("demo", false)) Repositorio.cargarDemo()

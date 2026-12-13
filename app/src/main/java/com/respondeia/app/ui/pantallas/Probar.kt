@@ -97,7 +97,12 @@ fun PantallaProbar() {
                     }
                 }
             }
-            items(chat) { m -> Burbuja(m.texto, propia = m.rol == "assistant") }
+            items(chat) { m ->
+                Burbuja(m.texto, propia = m.rol == "assistant")
+                if (m.rol == "assistant") {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { BotonReportar(m.texto) }
+                }
+            }
             if (cargando) item {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)

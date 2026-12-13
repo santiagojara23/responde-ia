@@ -6,14 +6,31 @@ plugins {
 
 android {
     namespace = "com.respondeia.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.respondeia.app"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 2
-        versionName = "2.0"
+        targetSdk = 36
+        versionCode = 3
+        versionName = "2.1"
+
+        // ID de la app en AdMob (por defecto el de prueba de Google). Para publicar, definir ADMOB_APP_ID.
+        manifestPlaceholders["admobAppId"] = (System.getenv("ADMOB_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713")
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"" + (System.getenv("ADMOB_BANNER_ID") ?: "ca-app-pub-3940256099942544/9214589741") + "\"")
+    }
+
+    // Firma para Play Store: se activa solo si existen las variables con la clave de subida
+    val claveSubida = System.getenv("FIRMA_ARCHIVO")
+    signingConfigs {
+        if (claveSubida != null) {
+            create("subida") {
+                storeFile = file(claveSubida)
+                storePassword = System.getenv("FIRMA_CLAVE")
+                keyAlias = System.getenv("FIRMA_ALIAS")
+                keyPassword = System.getenv("FIRMA_CLAVE")
+            }
+        }
     }
 
     buildTypes {
@@ -21,8 +38,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Firma temporal: para Play Store se usará una clave de subida propia
-            signingConfig = signingConfigs.getByName("debug")
+            // Con clave de subida firma para Play; si no, usa la de depuración para pruebas
+            signingConfig = signingConfigs.findByName("subida") ?: signingConfigs.getByName("debug")
         }
     }
     buildFeatures {
@@ -33,7 +50,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
+}
+
+kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
 dependencies {
@@ -47,5 +67,10 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.5")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     // IA integrada: ejecuta modelos de lenguaje dentro del teléfono
-    implementation("com.google.mediapipe:tasks-genai:0.10.24")
+    implementation("com.google.mediapipe:tasks-genai:0.10.35")
+    // Anuncios y consentimiento (RGPD)
+    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
+    // Compra única para quitar anuncios
+    implementation("com.android.billingclient:billing-ktx:9.2.1")
 }

@@ -247,7 +247,10 @@ fun FilaActividad(a: Actividad) {
                 PastillaEstado(a.estado)
             }
             Burbuja(a.recibido, propia = false)
-            if (a.respuesta.isNotBlank()) Burbuja(a.respuesta, propia = true)
+            if (a.respuesta.isNotBlank()) {
+                Burbuja(a.respuesta, propia = true)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { BotonReportar(a.respuesta) }
+            }
             if (a.estado == Estado.ERROR && a.detalle.isNotBlank()) {
                 Text(a.detalle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             }

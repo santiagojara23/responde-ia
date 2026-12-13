@@ -1,5 +1,6 @@
 package com.respondeia.app.ui.pantallas
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -9,6 +10,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -16,12 +20,15 @@ import com.respondeia.app.BuildConfig
 import com.respondeia.app.Config
 import com.respondeia.app.data.Repositorio
 import com.respondeia.app.ia.Proveedor
+import com.respondeia.app.monetizacion.Anuncios
+import com.respondeia.app.monetizacion.Compras
 import com.respondeia.app.ui.*
 
 @Composable
 fun PantallaAjustes(irAMotor: () -> Unit) {
     val ajustes by Repositorio.ajustes.collectAsStateWithLifecycle()
     val enlaces = LocalUriHandler.current
+    val ctx = LocalContext.current
     var sobreMi by remember { mutableStateOf(ajustes.sobreMi) }
     var confirmarBorrado by remember { mutableStateOf(false) }
 
@@ -30,6 +37,8 @@ fun PantallaAjustes(irAMotor: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Encabezado("Ajustes")
+
+        TarjetaSinAnuncios()
 
         val p = ajustes.proveedor
         Surface(onClick = irAMotor, shape = MaterialTheme.shapes.large,
@@ -85,6 +94,10 @@ fun PantallaAjustes(irAMotor: () -> Unit) {
             OutlinedButton(onClick = { confirmarBorrado = true }) {
                 Icon(Icons.Rounded.DeleteSweep, null); Spacer(Modifier.width(8.dp)); Text("Borrar historial")
             }
+            if (Anuncios.requiereOpcionesPrivacidad()) {
+                TextButton(onClick = { ctx.activity()?.let { Anuncios.mostrarOpcionesPrivacidad(it) } },
+                    contentPadding = PaddingValues(0.dp)) { Text("Preferencias de anuncios y privacidad") }
+            }
             if (Config.URL_PRIVACIDAD.isNotBlank()) {
                 TextButton(onClick = { enlaces.openUri(Config.URL_PRIVACIDAD) }, contentPadding = PaddingValues(0.dp)) {
                     Text("Política de privacidad")
@@ -121,5 +134,48 @@ private fun SelectorHora(etiqueta: String, hora: Int, cambio: (Int) -> Unit) {
         Text("%02d:00".format(hora), Modifier.width(72.dp), style = MaterialTheme.typography.titleMedium,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         FilledTonalIconButton(onClick = { cambio((hora + 1) % 24) }) { Icon(Icons.Rounded.Add, "Más") }
+    }
+}
+
+/** Tarjeta para comprar la versión sin anuncios (pago único). */
+@Composable
+private fun TarjetaSinAnuncios() {
+    val ctx = LocalContext.current
+    val sinAnuncios by Compras.sinAnuncios.collectAsStateWithLifecycle()
+    val estado by Compras.estado.collectAsStateWithLifecycle()
+
+    Box(
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(DegradadoMarca).padding(20.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(if (sinAnuncios) Icons.Rounded.Verified else Icons.Rounded.WorkspacePremium, null,
+                    tint = Color.White, modifier = Modifier.size(32.dp))
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(if (sinAnuncios) "Versión sin anuncios" else "Quitar anuncios",
+                        style = MaterialTheme.typography.titleLarge, color = Color.White)
+                    Text(if (sinAnuncios) "¡Gracias por apoyar la app! 💜" else "Pago único. Sin suscripciones, para siempre.",
+                        style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.9f))
+                }
+            }
+            if (!sinAnuncios) {
+                when (val e = estado) {
+                    is Compras.Estado.Disponible -> Button(
+                        onClick = { ctx.activity()?.let { Compras.comprar(it) } },
+                        colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Violeta),
+                        modifier = Modifier.fillMaxWidth().height(50.dp),
+                    ) { Text(if (e.precio.isBlank()) "Comprar" else "Comprar por ${e.precio}", style = MaterialTheme.typography.titleMedium) }
+                    Compras.Estado.Pendiente -> Text("Tu pago está pendiente. Se activará apenas se confirme.",
+                        color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                    Compras.Estado.Cargando -> LinearProgressIndicator(Modifier.fillMaxWidth(), color = Color.White)
+                    Compras.Estado.NoDisponible -> Text("La compra estará disponible al instalar la app desde Google Play.",
+                        color = Color.White, style = MaterialTheme.typography.bodySmall)
+                }
+                TextButton(onClick = { Compras.restaurar() }, contentPadding = PaddingValues(0.dp)) {
+                    Text("Ya la compré: restaurar", color = Color.White)
+                }
+            }
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.respondeia.app.ui
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -48,7 +49,8 @@ fun AppPrincipal() {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            if (pestanas.any { it.ruta == ruta }) {
+            if (pestanas.any { it.ruta == ruta }) Column {
+                BannerAnuncio()
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest) {
                     pestanas.forEach { p ->
                         val sel = ruta == p.ruta
