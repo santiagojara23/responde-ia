@@ -1,7 +1,10 @@
 package com.respondeia.app
 
 import android.content.Context
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -45,7 +48,8 @@ class CapturasTest {
         compose.onNodeWithText("Comenzar").performClick()
         foto("2-privacidad")
         compose.onNodeWithText("Acepto y continúo").performClick()
-        compose.onNodeWithText("Lo haré después", substring = true).performClick()
+        // El texto del botón depende de si el permiso ya está concedido
+        compose.onAllNodes(hasText("Lo haré después") or hasText("Continuar")).onFirst().performClick()
         foto("3-elige-ia")
     }
 
@@ -59,7 +63,7 @@ class CapturasTest {
 
         compose.onNodeWithContentDescription("Estilos").performClick()
         foto("5-estilos")
-        compose.onNodeWithText("Trabajo").performClick()
+        compose.onAllNodesWithText("Trabajo").onFirst().performClick()
         foto("6-editor-estilo")
         compose.onNodeWithContentDescription("Volver").performClick()
 
@@ -68,7 +72,7 @@ class CapturasTest {
 
         compose.onNodeWithContentDescription("Ajustes").performClick()
         foto("8-ajustes")
-        compose.onNodeWithText("Motor de IA").performClick()
+        compose.onAllNodesWithText("Motor de IA").onFirst().performClick()
         foto("9-motor-ia")
     }
 }
