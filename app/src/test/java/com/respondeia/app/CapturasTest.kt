@@ -1,6 +1,7 @@
 package com.respondeia.app
 
 import android.content.Context
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -61,18 +62,23 @@ class CapturasTest {
         compose.setContent { TemaApp { AppPrincipal() } }
         foto("4-inicio")
 
-        compose.onNodeWithContentDescription("Estilos").performClick()
+        pestana("Estilos")
         foto("5-estilos")
         compose.onAllNodesWithText("Trabajo").onFirst().performClick()
         foto("6-editor-estilo")
         compose.onNodeWithContentDescription("Volver").performClick()
 
-        compose.onNodeWithContentDescription("Probar").performClick()
+        pestana("Probar")
         foto("7-probar")
 
-        compose.onNodeWithContentDescription("Ajustes").performClick()
+        pestana("Ajustes")
         foto("8-ajustes")
         compose.onAllNodesWithText("Motor de IA").onFirst().performClick()
         foto("9-motor-ia")
+    }
+
+    // En la barra inferior el ícono no expone descripción: se busca la pestaña por su texto
+    private fun pestana(nombre: String) {
+        compose.onNode(hasText(nombre) and hasClickAction()).performClick()
     }
 }
