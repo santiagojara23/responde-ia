@@ -3,6 +3,7 @@ name: APK Responde IA
 on:
   push:
     branches: [main]
+    paths-ignore: [".github/workflows/capturas.yml"]
   workflow_dispatch:
 
 # Permiso para crear la publicación (Release) con el APK

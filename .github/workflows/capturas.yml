@@ -1,0 +1,51 @@
+name: Capturas de pantalla
+
+# Se ejecuta a mano: abre la app en un emulador y publica las capturas en Releases
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+      - run: gradle assembleRelease --no-daemon
+      - name: Activar KVM para el emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Abrir la app y tomar capturas
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            mkdir -p capturas
+            adb install app/build/outputs/apk/release/app-release.apk
+            adb shell pm grant com.papa.respondeia android.permission.POST_NOTIFICATIONS
+            adb shell am start -W -n com.papa.respondeia/.MainActivity
+            sleep 6
+            adb exec-out screencap -p > capturas/1-inicio.png
+            adb shell input swipe 540 1800 540 500 800
+            sleep 3
+            adb exec-out screencap -p > capturas/2-opciones.png
+            adb shell input swipe 540 1800 540 300 800
+            sleep 3
+            adb exec-out screencap -p > capturas/3-botones.png
+      - name: Publicar capturas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete capturas -y --cleanup-tag || true
+          gh release create capturas capturas/*.png --title "Capturas de pantalla" \
+            --notes "Capturas tomadas en un emulador Android." --prerelease --latest=false
