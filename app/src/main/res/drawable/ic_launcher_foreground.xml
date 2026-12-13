@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Burbuja de chat -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M34,30h40a8,8 0 0 1 8,8v26a8,8 0 0 1 -8,8h-22l-12,10v-10h-6a8,8 0 0 1 -8,-8v-26a8,8 0 0 1 8,-8z" />
+    <!-- Destello de IA -->
+    <path android:fillColor="#5B4CF0"
+        android:pathData="M54,39q2,10 12,12q-10,2 -12,12q-2,-10 -12,-12q10,-2 12,-12z" />
+</vector>

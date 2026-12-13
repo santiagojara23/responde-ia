@@ -1,22 +1,31 @@
-# Responde IA (app para papá)
+# Responde IA
 
-App de Android que responde los mensajes de WhatsApp con ChatGPT.
+App de Android que responde automáticamente los mensajes de chat con inteligencia artificial,
+con el estilo y las reglas que elija el usuario.
+
+## Funciones
+- **Motor de IA a elección**
+  - **IA integrada**: modelo abierto que corre dentro del teléfono, gratis y sin internet.
+  - **Nube con clave propia**: ChatGPT (OpenAI), Claude (Anthropic), Gemini (Google), Grok (xAI), DeepSeek
+    o cualquier servicio compatible con la API de OpenAI (OpenRouter, Mistral, Groq, Ollama…).
+- **Estilos personalizables**: tono, largo, emojis, idioma, firma e instrucciones propias.
+- **Reglas por contacto**: un estilo por persona o grupo, o no responder nunca.
+- **Dos modos**: sugerir (enviar / editar / descartar desde la notificación) o automático con demora.
+- **Horario**, respuestas en grupos opcionales, historial de actividad y simulador para probar.
 
 ## Cómo funciona
-No toca WhatsApp por dentro. Lee la notificación del mensaje, le pide la respuesta a ChatGPT
-y la manda con el botón **Responder** de la notificación, igual que un reloj inteligente.
+Usa el acceso a notificaciones de Android: lee el mensaje entrante y responde con la acción
+"Responder" de la propia notificación (la misma que usan los relojes inteligentes).
+No modifica ni accede por dentro a la app de mensajería.
 
-- **Modo sugerencia** (viene así por defecto): aparece una notificación con la respuesta y los botones **Enviar** / **Descartar**.
-- **Modo automático**: responde solo, unos segundos después.
+## Compilar
+GitHub Actions compila en cada cambio a `main` y publica el APK en **Releases**.
+Localmente: `gradle assembleRelease` (requiere Android SDK y JDK 17).
 
-## Instalar
-1. Descargar el APK desde el teléfono: https://github.com/santiagojara23/responde-ia/releases/latest/download/RespondeIA.apk
-2. En el teléfono, permitir "Instalar apps desconocidas" y abrir el APK.
-3. En la app: botón 1 → activar **Responde IA**.
-4. Pegar una clave de OpenAI (https://platform.openai.com/api-keys). La suscripción ChatGPT Plus **no** sirve; la API se paga aparte y cuesta centavos al mes.
-5. Tocar **Probar ChatGPT**, luego encender y **Guardar**.
+## Estructura
+- `data/` modelos y almacenamiento local
+- `ia/` motores de IA (nube e integrada) y armado de instrucciones
+- `servicio/` lectura de notificaciones y acciones de respuesta
+- `ui/` interfaz en Jetpack Compose (Material 3)
 
-## Limitaciones
-- Solo funciona en Android.
-- Si papá abre el chat antes de responder, la notificación desaparece y ya no se puede enviar desde ahí.
-- Si el teléfono cierra la app para ahorrar batería, conviene quitarle la optimización de batería.
+Responde IA es una app independiente, sin afiliación con WhatsApp, Meta, OpenAI, Anthropic, Google, xAI ni DeepSeek.

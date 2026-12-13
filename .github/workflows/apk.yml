@@ -19,7 +19,13 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
-      - run: gradle assembleRelease --no-daemon
+      - name: Compilar
+        run: |
+          set -o pipefail
+          gradle assembleRelease --no-daemon 2>&1 | tee build.log
+      # Si falla, deja los errores visibles como anotaciones
+      - if: failure()
+        run: grep -E "^e: |error:|What went wrong" -A2 build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
       - run: cp app/build/outputs/apk/release/*.apk RespondeIA.apk
       # Cada versión nueva queda en Releases; el enlace "latest" siempre baja la última
       - name: Publicar en Releases
@@ -28,5 +34,5 @@ jobs:
         run: |
           gh release create "v1.0.${{ github.run_number }}" RespondeIA.apk \
             --title "Responde IA 1.0.${{ github.run_number }}" \
-            --notes "Descarga RespondeIA.apk, ábrelo en el teléfono Android y permite instalar apps desconocidas." \
+            --notes "Descarga RespondeIA.apk e instálalo en tu Android." \
             --latest

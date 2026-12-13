@@ -1,0 +1,35 @@
+package com.respondeia.app.ui
+
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.respondeia.app.BuildConfig
+import com.respondeia.app.data.Repositorio
+import com.respondeia.app.ui.pantallas.Bienvenida
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        Repositorio.init(this)
+        com.respondeia.app.ia.ModeloLocal.revisar(this)
+
+        // Datos de ejemplo para capturas de pantalla (solo en compilaciones de prueba)
+        if (BuildConfig.DEBUG && intent.getBooleanExtra("demo", false)) Repositorio.cargarDemo()
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+
+        setContent {
+            TemaApp {
+                val ajustes by Repositorio.ajustes.collectAsStateWithLifecycle()
+                if (!ajustes.bienvenidaVista) Bienvenida() else AppPrincipal()
+            }
+        }
+    }
+}

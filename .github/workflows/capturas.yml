@@ -16,7 +16,7 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
-      - run: gradle assembleRelease --no-daemon
+      - run: gradle assembleDebug --no-daemon
       - name: Activar KVM para el emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -32,17 +32,32 @@ jobs:
           disable-animations: true
           script: |
             mkdir -p capturas
-            adb install app/build/outputs/apk/release/app-release.apk
-            adb shell pm grant com.papa.respondeia android.permission.POST_NOTIFICATIONS
-            adb shell am start -W -n com.papa.respondeia/.MainActivity
+            adb install app/build/outputs/apk/debug/app-debug.apk
+            adb shell pm grant com.respondeia.app android.permission.POST_NOTIFICATIONS
+            adb shell am start -W -n com.respondeia.app/.ui.MainActivity
             sleep 6
-            adb exec-out screencap -p > capturas/1-inicio.png
-            adb shell input swipe 540 1800 540 500 800
+            adb exec-out screencap -p > capturas/1-bienvenida.png
+            adb shell am force-stop com.respondeia.app
+            adb shell am start -W -n com.respondeia.app/.ui.MainActivity --ez demo true
+            sleep 6
+            adb exec-out screencap -p > capturas/2-inicio.png
+            adb shell input tap 405 2232
             sleep 3
-            adb exec-out screencap -p > capturas/2-opciones.png
-            adb shell input swipe 540 1800 540 300 800
+            adb exec-out screencap -p > capturas/3-estilos.png
+            adb shell input tap 540 640
             sleep 3
-            adb exec-out screencap -p > capturas/3-botones.png
+            adb exec-out screencap -p > capturas/4-editor.png
+            adb shell input keyevent KEYCODE_BACK
+            sleep 2
+            adb shell input tap 675 2232
+            sleep 3
+            adb exec-out screencap -p > capturas/5-probar.png
+            adb shell input tap 945 2232
+            sleep 3
+            adb exec-out screencap -p > capturas/6-ajustes.png
+            adb shell input tap 540 520
+            sleep 3
+            adb exec-out screencap -p > capturas/7-motor.png
       - name: Publicar capturas
         env:
           GH_TOKEN: ${{ github.token }}

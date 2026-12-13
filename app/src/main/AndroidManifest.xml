@@ -6,20 +6,24 @@
 
     <application
         android:label="Responde IA"
-        android:icon="@android:drawable/sym_action_chat"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false"
-        android:theme="@android:style/Theme.Material.Light">
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- Servicio que lee las notificaciones de WhatsApp -->
+        <!-- Lee las notificaciones de mensajería para poder responderlas -->
         <service
-            android:name=".WhatsAppListener"
+            android:name=".servicio.EscuchaNotificaciones"
             android:exported="true"
             android:label="Responde IA"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
@@ -28,7 +32,6 @@
             </intent-filter>
         </service>
 
-        <!-- Recibe los toques en "Enviar" / "Descartar" -->
-        <receiver android:name=".ReplyReceiver" android:exported="false" />
+        <receiver android:name=".servicio.AccionesReceiver" android:exported="false" />
     </application>
 </manifest>
