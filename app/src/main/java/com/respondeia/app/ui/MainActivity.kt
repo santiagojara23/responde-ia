@@ -1,5 +1,6 @@
 package com.respondeia.app.ui
 
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -26,8 +27,12 @@ class MainActivity : ComponentActivity() {
         // Datos de ejemplo para capturas de pantalla (solo en compilaciones de prueba)
         if (BuildConfig.DEBUG && intent.getBooleanExtra("demo", false)) Repositorio.cargarDemo()
 
-        if (Build.VERSION.SDK_INT >= 33) {
-            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+        // Se pide una sola vez al abrir (no al girar la pantalla o cambiar a modo oscuro) y solo si falta
+        val permiso = android.Manifest.permission.POST_NOTIFICATIONS
+        if (Build.VERSION.SDK_INT >= 33 && savedInstanceState == null &&
+            checkSelfPermission(permiso) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(permiso), 1)
         }
 
         setContent {

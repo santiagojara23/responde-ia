@@ -96,11 +96,12 @@ fun FilaInterruptor(titulo: String, descripcion: String?, valor: Boolean, cambio
 /** Pastilla de color según el estado de una respuesta. */
 @Composable
 fun PastillaEstado(estado: Estado) {
+    val oscuro = esOscuro
     val (fondo, texto) = when (estado) {
-        Estado.ENVIADA -> Color(0xFFD1FAE5) to Color(0xFF065F46)
-        Estado.SUGERIDA -> Color(0xFFFEF3C7) to Color(0xFF92400E)
+        Estado.ENVIADA -> if (oscuro) Color(0xFF064E3B) to Color(0xFFA7F3D0) else Color(0xFFD1FAE5) to Color(0xFF065F46)
+        Estado.SUGERIDA -> if (oscuro) Color(0xFF78350F) to Color(0xFFFDE68A) else Color(0xFFFEF3C7) to Color(0xFF92400E)
         Estado.DESCARTADA -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant
-        Estado.ERROR -> Color(0xFFFEE2E2) to Color(0xFF991B1B)
+        Estado.ERROR -> if (oscuro) Color(0xFF7F1D1D) to Color(0xFFFECACA) else Color(0xFFFEE2E2) to Color(0xFF991B1B)
     }
     Text(
         estado.etiqueta,

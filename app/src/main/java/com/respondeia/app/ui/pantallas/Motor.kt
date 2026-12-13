@@ -41,19 +41,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Color de identificación de cada motor (no son logotipos oficiales). */
-private fun fondoDe(p: Proveedor): Brush = when (p) {
+private fun fondoDe(p: Proveedor, oscuro: Boolean): Brush = when (p) {
     Proveedor.INTEGRADA -> DegradadoMarca
     Proveedor.OPENAI -> SolidColor(Color(0xFF10A37F))
     Proveedor.CLAUDE -> SolidColor(Color(0xFFD97757))
     Proveedor.GEMINI -> Brush.linearGradient(listOf(Color(0xFF4285F4), Color(0xFF9B72CB)))
-    Proveedor.GROK -> SolidColor(Color(0xFF16161D))
+    Proveedor.GROK -> SolidColor(if (oscuro) Color(0xFF45444F) else Color(0xFF16161D))
     Proveedor.DEEPSEEK -> SolidColor(Color(0xFF4D6BFE))
     Proveedor.PERSONALIZADO -> SolidColor(Color(0xFF6B7280))
 }
 
 @Composable
 fun LogoProveedor(p: Proveedor, tam: androidx.compose.ui.unit.Dp = 44.dp) {
-    Box(Modifier.size(tam).clip(CircleShape).background(fondoDe(p)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(tam).clip(CircleShape).background(fondoDe(p, esOscuro)), contentAlignment = Alignment.Center) {
         when (p) {
             Proveedor.INTEGRADA -> Icon(Icons.Rounded.PhoneAndroid, null, tint = Color.White, modifier = Modifier.size(tam * 0.5f))
             Proveedor.PERSONALIZADO -> Icon(Icons.Rounded.Hub, null, tint = Color.White, modifier = Modifier.size(tam * 0.5f))

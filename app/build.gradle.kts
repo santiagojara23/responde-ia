@@ -12,8 +12,8 @@ android {
         applicationId = "com.respondeia.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.1"
+        versionCode = 4
+        versionName = "2.2"
 
         // ID de la app en AdMob (por defecto el de prueba de Google). Para publicar, definir ADMOB_APP_ID.
         manifestPlaceholders["admobAppId"] = (System.getenv("ADMOB_APP_ID") ?: "ca-app-pub-3940256099942544~3347511713")

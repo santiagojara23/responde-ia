@@ -2,14 +2,17 @@ package com.respondeia.app.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -61,10 +64,11 @@ private val Oscuro = darkColorScheme(
     onSurface = Color(0xFFE8E7F0),
     surfaceVariant = Color(0xFF26252F),
     onSurfaceVariant = Color(0xFFB4B2C4),
-    surfaceContainerLowest = Color(0xFF0B0B10),
-    surfaceContainerLow = Color(0xFF1A1A22),
-    surfaceContainer = Color(0xFF1E1D27),
-    surfaceContainerHigh = Color(0xFF27262F),
+    // En oscuro las tarjetas van un poco más claras que el fondo para que se distingan
+    surfaceContainerLowest = Color(0xFF1B1A24),
+    surfaceContainerLow = Color(0xFF201F2A),
+    surfaceContainer = Color(0xFF24232E),
+    surfaceContainerHigh = Color(0xFF2B2A36),
     outline = Color(0xFF4A4858),
     outlineVariant = Color(0xFF33323E),
     error = Color(0xFFF87171),
@@ -89,12 +93,14 @@ private val Formas = Shapes(
 
 @Composable
 fun TemaApp(contenido: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) Oscuro else Claro,
-        typography = Tipografia,
-        shapes = Formas,
-        content = contenido,
-    )
+    val esquema = if (isSystemInDarkTheme()) Oscuro else Claro
+    MaterialTheme(colorScheme = esquema, typography = Tipografia, shapes = Formas) {
+        // Sin esto, el texto que no está dentro de una superficie sale negro también en modo oscuro
+        CompositionLocalProvider(LocalContentColor provides esquema.onBackground, content = contenido)
+    }
 }
+
+/** true si la app se está mostrando con el tema oscuro. */
+val esOscuro: Boolean @Composable get() = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 val TextStyle.suave: TextStyle @Composable get() = copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
