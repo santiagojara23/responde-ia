@@ -40,6 +40,8 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Con clave de subida firma para Play; si no, usa la de depuración para pruebas
             signingConfig = signingConfigs.findByName("subida") ?: signingConfigs.getByName("debug")
+            // Solo procesadores de teléfonos (ARM): reduce mucho el tamaño. La versión de prueba conserva x86 para emuladores.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         }
     }
     buildFeatures {
