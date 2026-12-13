@@ -165,10 +165,13 @@ private fun ejemplo(e: Estilo): String {
         Tono.FORMAL -> "Con gusto. Quedamos mañana; ¿le resultaría conveniente a las 17:00?"
         Tono.DIVERTIDO -> "¡Obvio! Mañana nos vemos, prometo llegar puntual (esta vez sí)."
     }
+    // Los tonos profesional y formal tratan de "usted"
+    val usted = e.tono == Tono.PROFESIONAL || e.tono == Tono.FORMAL
+    val aviso = if (usted) "Cualquier cambio me avisa" else "Cualquier cambio me avisas"
     val largo = when (e.longitud) {
         Longitud.CORTA -> base
-        Longitud.MEDIA -> "$base Cualquier cambio me avisas."
-        Longitud.LARGA -> "$base Cualquier cambio me avisas y lo reorganizamos sin problema. ¡Nos vemos!"
+        Longitud.MEDIA -> "$base $aviso."
+        Longitud.LARGA -> "$base $aviso y lo reorganizamos sin problema. " + if (usted) "Saludos." else "¡Nos vemos!"
     }
     val emoji = when (e.emojis) { UsoEmojis.NUNCA -> ""; UsoEmojis.POCOS -> " 😊"; UsoEmojis.MUCHOS -> " 😄🙌✨" }
     return largo + emoji + if (e.firma.isNotBlank()) "\n\n${e.firma}" else ""
